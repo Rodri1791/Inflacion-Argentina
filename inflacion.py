@@ -1,10 +1,10 @@
 # -----------------------------------------------Librerias------------------------------------------------
 
+import json
+from pathlib import Path
+
 import streamlit as st
 import pandas as pd
-import folium
-from streamlit_folium import st_folium
-import geopandas as gpd
 import plotly.express as px
 from PIL import Image
 import plotly.graph_objects as go
@@ -13,7 +13,7 @@ import plotly.graph_objects as go
 # --------------------------------------------Titulos----------------------------------------------------
 APP_title = "INFLACIÓN ARGENTINA"
 APP_sub_title = "origen: datos.gob.ar"
-st.set_page_config(APP_title)
+st.set_page_config(page_title=APP_title)
 st.title(APP_title)
 st.caption(APP_sub_title)
 #Imagen
@@ -22,14 +22,17 @@ st.image("https://img.freepik.com/vector-premium/bandera-acuarela-argentina-ilus
 
 # ---------------------------------------Load DATA------------------------------------------------------
 
-mundial= pd.read_csv(r"mundial.csv")
-geomund = gpd.read_file(r"countries.geojson")
-inflacion = pd.read_csv(r"indice-precios-al-consumidor-nivel-general-base-diciembre-2016-mensual.csv")
-salarios = pd.read_csv(r"salarios.csv")
-tipo_de_cambio = pd.read_csv(r"tipo_de_cambio.csv")
-balanza_comercial = pd.read_excel(r"balanmensual.xls")
-balanza_pagos = pd.read_csv(r"balanza_pagos.csv")
-ipc = pd.read_csv(r"IPC2.csv",sep=",")
+APP_DIR = Path(__file__).resolve().parent
+
+mundial = pd.read_csv(APP_DIR / "mundial.csv")
+with (APP_DIR / "countries.geojson").open(encoding="utf-8") as geojson_file:
+    geomund = json.load(geojson_file)
+inflacion = pd.read_csv(APP_DIR / "indice-precios-al-consumidor-nivel-general-base-diciembre-2016-mensual.csv")
+salarios = pd.read_csv(APP_DIR / "salarios.csv")
+tipo_de_cambio = pd.read_csv(APP_DIR / "tipo_de_cambio.csv")
+balanza_comercial = pd.read_excel(APP_DIR / "balanmensual.xls")
+balanza_pagos = pd.read_csv(APP_DIR / "balanza_pagos.csv")
+ipc = pd.read_csv(APP_DIR / "IPC2.csv", sep=",")
 
 # Creamos las pestañas que dividen nuestra app
 
@@ -72,7 +75,7 @@ with tab_plots:
 
     st.write("2022")
 
-    image = Image.open('Imagenes/Arg_y_el_mundo_top.jpg')
+    image = Image.open(APP_DIR / "Imagenes" / "Arg_y_el_mundo_top.jpg")
     st.image(image, caption='Fuente : https://datosmacro.expansion.com/')
 
 
@@ -135,7 +138,7 @@ with tab_plots:
         st.write(df)
 
     def display_map(df,fecha):
-        html = open("Imagenes/map.html","r",encoding="utf-8").read()
+        html = (APP_DIR / "Imagenes" / "map.html").read_text(encoding="utf-8")
         st.components.v1.html(html,width=700, height=450)
         
 #         map = folium.Map(location=[-36.375962, -65.287933], zoom_start = 3  )
@@ -164,7 +167,6 @@ with tab_plots:
     def main():
 
         #Load DATA
-        geo = gpd.read_file(r"RegionesArgentina.geojson")
         inflacionmap = pd.read_csv(r"inflacionTT.csv")
         inflacionmes = pd.read_csv(r"inflacionnoac.csv")
 
@@ -290,7 +292,7 @@ with tab_plots:
                                             size=12,
                                             color='rgb(150,150,150)'),
                                 showarrow=False))
-    fig.update_layout(annotations=annotations)
+    fig6.update_layout(annotations=annotations)
 
     st.plotly_chart(fig6)
     
@@ -456,14 +458,14 @@ with tab_plots:
     warnings.filterwarnings("ignore")
     evaluate_models(ipc.values, p_values, d_values, q_values)""")
 
-    image= Image.open('Imagenes/evaluate_parameters.png')
+    image= Image.open(APP_DIR / "Imagenes" / "evaluate_parameters.png")
     st.image(image)
 
     st.write("Como vemos en la imagen anterior, los mejores hiperparametros son (8,1,1), por ende, vamos a utilizar esos.")
     
     st.write("""Aplicamos ARIMA(8,1,1) y vemos su resultado""")
 
-    image= Image.open('Imagenes/arima.png')
+    image= Image.open(APP_DIR / "Imagenes" / "arima.png")
     st.image(image)
     
     st.markdown("Con la siguiente grafica podemos ver lo siguiente:")
@@ -475,12 +477,12 @@ with tab_plots:
     Cualquier auto correlación implicaría que existe algún patrón en los errores residuales que no se explican en el modelo.
     Por lo tanto, deberá buscar más X (predictores) para el modelo.""")
 
-    image= Image.open('Imagenes/arimaa.png')
+    image= Image.open(APP_DIR / "Imagenes" / "arimaa.png")
     st.image(image)
 
     
     st.write("En el siguiente grafico vemos la predicción vs la serie original, si bien se acerca, vemos que no es perfecto")
-    image= Image.open('Imagenes/arimab.png')
+    image= Image.open(APP_DIR / "Imagenes" / "arimab.png")
     st.image(image)
     
 
@@ -489,7 +491,7 @@ with tab_plots:
         uno encima del otro. Verifiquemos qué tan bien funciona la predicción:""")
     
     
-    image= Image.open('Imagenes/arimac.png')
+    image= Image.open(APP_DIR / "Imagenes" / "arimac.png")
     st.image(image)
     st.write("Test MAPE: 0.526")
     
@@ -499,7 +501,7 @@ with tab_plots:
 
     st.write("""Por último, hacemos el pronóstico de 12 meses (1 año) con el modelo entrenado, obteniendo la siguiente gráfica:""")
 
-    image= Image.open('Imagenes/arimad.png')
+    image= Image.open(APP_DIR / "Imagenes" / "arimad.png")
     st.image(image)
 
     st.markdown("""Valores pronosticados por el modelo:""")
